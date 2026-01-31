@@ -1,0 +1,111 @@
+import csv
+
+def calculate_total_sales(filename):
+
+# This function reads a CSV file and calculates the total sales.
+
+# It assumes the CSV has 'product_name', 'price', 'quantity' columns.
+
+total = 0.0
+
+try:
+
+    with open(filename, mode='r') as file:
+
+        csv_reader = csv.DictReader(file)
+import csv
+
+
+class SalesAnalyzer:
+    """
+    A class to analyze sales data from a CSV file.
+
+    Usage:
+        analyzer = SalesAnalyzer('sales_data.csv')
+        analyzer.load_data()
+        total = analyzer.calculate_total_sales()
+        top_product, top_revenue = analyzer.find_top_product()
+    """
+
+    def __init__(self, filename):
+        """
+        Initialize the SalesAnalyzer with a filename.
+
+        Args:
+            filename (str): Path to the CSV file containing sales data.
+                            Expected columns: 'product_name', 'price', 'quantity'
+        """
+        self.filename = filename
+        self.data = []
+
+    def load_data(self):
+        """
+        Load sales data from the CSV file into memory.
+
+        Returns:
+            bool: True if data loaded successfully, False otherwise.
+        """
+        try:
+            with open(self.filename, mode='r', newline='') as file:
+                csv_reader = csv.DictReader(file)
+                self.data = list(csv_reader)
+            return True
+        except FileNotFoundError:
+            print(f"Error: The file '{self.filename}' was not found.")
+            self.data = []
+            return False
+
+    def calculate_total_sales(self):
+        """
+        Calculate the total sales from the loaded data.
+
+        Returns:
+            float: Total sales amount (sum of price * quantity for all products).
+        """
+        total = 0.0
+        for row in self.data:
+            try:
+                price = float(row['price'])
+                quantity = int(row['quantity'])
+                total += price * quantity
+            except (ValueError, KeyError):
+                print(f"Invalid data in row: {row}. Skipping this row.")
+        return total
+
+    def find_top_product(self):
+        """
+        Find the top-selling product by total revenue (price * quantity).
+
+        Returns:
+            tuple: (product_name, total_revenue) or (None, 0.0) if no valid data found.
+        """
+        top_product = None
+        top_revenue = 0.0
+        for row in self.data:
+            try:
+                price = float(row['price'])
+                quantity = int(row['quantity'])
+                revenue = price * quantity
+                if revenue > top_revenue:
+                    top_revenue = revenue
+                    top_product = row.get('product_name')
+            except (ValueError, KeyError):
+                print(f"Invalid data in row: {row}. Skipping this row.")
+        return top_product, top_revenue
+
+
+if __name__ == "__main__":
+    sales_data_file = 'sales_data.csv'
+
+    analyzer = SalesAnalyzer(sales_data_file)
+    if not analyzer.load_data():
+        print("No data loaded; exiting.")
+    else:
+        total_sales = analyzer.calculate_total_sales()
+        print(f"Total sales from {sales_data_file}: ${total_sales:.2f}")
+
+        top_product, top_revenue = analyzer.find_top_product()
+        if top_product:
+            print(f"Top-selling product: {top_product}\nTotal revenue: ${top_revenue:.2f}")
+        else:
+            print("No valid product data found to determine the top-selling product.")
